@@ -6,6 +6,10 @@ $cookie_nama = $_COOKIE['nama'] ?? '';
 $paparanData = [];
 $dbError = '';
 
+$errors = $_SESSION['errors'] ?? [];
+$old = $_SESSION['old'] ?? [];
+unset($_SESSION['errors'], $_SESSION['old']);
+
 // SESSION
 if ($papar === 'session' && isset($_SESSION['permohonan'])) {
     $paparanData[] = $_SESSION['permohonan'];

@@ -7,8 +7,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $no_telefon = trim($_POST['no_telefon'] ?? '');
 
-    if ($nama === '' || $no_matrik === '' || $email === '' || $no_telefon === '') {
-        die("Sila lengkapkan semua maklumat.");
+    $errors = [];
+
+    if ($nama === '') {
+        $errors['nama'] = "Nama wajib diisi.";
+    }
+
+    if ($no_matrik === '') {
+        $errors['no_matrik'] = "No matrik wajib diisi.";
+    }
+
+    if ($email === '') {
+        $errors['email'] = "Email wajib diisi.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = "Format email tidak sah.";
+    }
+
+    if ($no_telefon === '') {
+        $errors['no_telefon'] = "No telefon wajib diisi.";
+    } elseif (!preg_match('/^[0-9+\-\s]{7,15}$/', $no_telefon)) {
+        $errors['no_telefon'] = "Format no telefon tidak sah.";
+    }
+
+    if (!empty($errors)) {
+        $_SESSION['errors'] = $errors;
+        $_SESSION['old'] = [
+            'nama' => $nama,
+            'no_matrik' => $no_matrik,
+            'email' => $email,
+            'no_telefon' => $no_telefon
+        ];
+        header("Location: index.php");
+        exit;
     }
 
     // SESSION
@@ -26,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     setcookie('email', $email, $masaCookie, '/');
     setcookie('no_telefon', $no_telefon, $masaCookie, '/');
 
-    // MYSQL (sentiasa INSERT rekod baharu)
+    // MYSQL (UPDATE jika no_matrik sudah wujud, jika belum baru INSERT)
     try {
         $pdo = new PDO(
             "mysql:host=localhost;dbname=borang_permohonan;charset=utf8mb4",
@@ -35,17 +65,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
 
-        $sql = "INSERT INTO permohonan
-            (nama, no_matrik, email, no_telefon, tarikh_permohonan)
-            VALUES (?, ?, ?, ?, NOW())";
+        $checkStmt = $pdo->prepare("SELECT id FROM permohonan WHERE no_matrik = ? LIMIT 1");
+        $checkStmt->execute([$no_matrik]);
+        $existingId = $checkStmt->fetchColumn();
 
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            $nama,
-            $no_matrik,
-            $email,
-            $no_telefon
-        ]);
+        if ($existingId !== false) {
+            $updateSql = "UPDATE permohonan
+                SET nama = ?, email = ?, no_telefon = ?, tarikh_permohonan = NOW()
+                WHERE id = ?";
+            $updateStmt = $pdo->prepare($updateSql);
+            $updateStmt->execute([
+                $nama,
+                $email,
+                $no_telefon,
+                $existingId
+            ]);
+        } else {
+            $insertSql = "INSERT INTO permohonan
+                (nama, no_matrik, email, no_telefon, tarikh_permohonan)
+                VALUES (?, ?, ?, ?, NOW())";
+            $insertStmt = $pdo->prepare($insertSql);
+            $insertStmt->execute([
+                $nama,
+                $no_matrik,
+                $email,
+                $no_telefon
+            ]);
+        }
 
         header("Location: index.php?papar=session");
         exit;

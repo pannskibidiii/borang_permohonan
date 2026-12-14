@@ -99,27 +99,61 @@
 
             <!-- BORANG PERMOHONAN -->
 
-            <form action="proses.php" method="POST">
+            <form action="proses.php" method="POST" novalidate>
+
+                <?php
+                $valNama = $old['nama'] ?? $cookie_nama;
+                $valMatrik = $old['no_matrik'] ?? '';
+                $valEmail = $old['email'] ?? '';
+                $valTelefon = $old['no_telefon'] ?? '';
+                ?>
 
                 <div class="mb-3">
-                    <label class="form-label">Nama</label>
-                    <input type="text" name="nama" class="form-control"
-                    value="<?= htmlspecialchars($cookie_nama) ?>" required>
+                    <label class="form-label">Nama <span class="text-danger">*</span></label>
+                    <input type="text" name="nama"
+                        class="form-control <?= isset($errors['nama']) ? 'is-invalid' : '' ?>"
+                        value="<?= htmlspecialchars($valNama) ?>">
+                    <?php if (isset($errors['nama'])): ?>
+                        <div class="invalid-feedback d-block">
+                            <?= htmlspecialchars($errors['nama']) ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">No Matrik</label>
-                    <input type="text" name="no_matrik" class="form-control" required>
+                    <label class="form-label">No Matrik <span class="text-danger">*</span></label>
+                    <input type="text" name="no_matrik"
+                        class="form-control <?= isset($errors['no_matrik']) ? 'is-invalid' : '' ?>"
+                        value="<?= htmlspecialchars($valMatrik) ?>">
+                    <?php if (isset($errors['no_matrik'])): ?>
+                        <div class="invalid-feedback d-block">
+                            <?= htmlspecialchars($errors['no_matrik']) ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control" required>
+                    <label class="form-label">Email <span class="text-danger">*</span></label>
+                    <input type="email" name="email"
+                        class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>"
+                        value="<?= htmlspecialchars($valEmail) ?>">
+                    <?php if (isset($errors['email'])): ?>
+                        <div class="invalid-feedback d-block">
+                            <?= htmlspecialchars($errors['email']) ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">No Telefon</label>
-                    <input type="text" name="no_telefon" class="form-control" required>
+                    <label class="form-label">No Telefon <span class="text-danger">*</span></label>
+                    <input type="text" name="no_telefon"
+                        class="form-control <?= isset($errors['no_telefon']) ? 'is-invalid' : '' ?>"
+                        value="<?= htmlspecialchars($valTelefon) ?>">
+                    <?php if (isset($errors['no_telefon'])): ?>
+                        <div class="invalid-feedback d-block">
+                            <?= htmlspecialchars($errors['no_telefon']) ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <button type="submit" class="btn btn-primary w-100">
@@ -141,4 +175,4 @@
 </div>
 
 </body>
-</html>w
+</html>
