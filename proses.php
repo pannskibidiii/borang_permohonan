@@ -19,12 +19,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'no_telefon' => $no_telefon
     ];
 
-    // COOKIES (1 hari = 86400 saat)
-    $satuHari = time() + 86400;
-    setcookie('nama', $nama, $satuHari, '/');
-    setcookie('no_matrik', $no_matrik, $satuHari, '/');
-    setcookie('email', $email, $satuHari, '/');
-    setcookie('no_telefon', $no_telefon, $satuHari, '/');
+    // COOKIES (5 minit = 300 saat)
+    $masaCookie = time() + 300;
+    setcookie('nama', $nama, $masaCookie, '/');
+    setcookie('no_matrik', $no_matrik, $masaCookie, '/');
+    setcookie('email', $email, $masaCookie, '/');
+    setcookie('no_telefon', $no_telefon, $masaCookie, '/');
 
     // MYSQL (sentiasa INSERT rekod baharu)
     try {
